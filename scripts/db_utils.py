@@ -20,7 +20,7 @@ from main import app
 
 # ── Configuration ──────────────────────────────────────────────────────────────
 
-BASE_URL = "https://flask.opencodingsociety.com"
+BASE_URL = "https://mpg-api.opencodingsociety.com"
 AUTH_URL  = f"{BASE_URL}/api/authenticate"
 
 # Credentials loaded from app config
