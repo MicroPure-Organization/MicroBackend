@@ -45,6 +45,7 @@ allowed_origins = [
     # allowed too, and with credentials on that would let any site read a logged-in user's responses.
     r'https://([a-z0-9-]+\.)+opencodingsociety\.com$',
     'https://opencodingsociety.com',
+    'https://mpg.opencodingsociety.com',  # MicroPure frontend (also matched by the regex above)
 ]
 
 cors = CORS(
