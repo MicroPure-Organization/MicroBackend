@@ -24,6 +24,29 @@
       "spring_role": "ROLE_MENTOR",
       "verification_days": 365
     },
+    "member": {
+      "role": "Member",
+      "google_verified_domains": [],
+      "staff_created": false,
+      "verification_days": 365,
+      "requests_per_minute": 120,
+      "allowed_requests": [
+        "GET /",
+        "GET /api/id",
+        "GET /login",
+        "POST /login",
+        "GET /logout",
+        "POST /api/authenticate",
+        "DELETE /api/authenticate",
+        "GET /api/login",
+        "POST /api/login",
+        "DELETE /api/login",
+        "POST /api/micropure/signup",
+        "GET /api/micropure/quiz",
+        "GET /api/micropure/profile",
+        "PUT /api/micropure/profile"
+      ]
+    },
     "guest": {
       "role": "Guest",
       "google_verified_domains": [],

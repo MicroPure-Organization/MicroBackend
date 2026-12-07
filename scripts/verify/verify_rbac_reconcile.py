@@ -160,7 +160,7 @@ def main():
 
     text = json.dumps(rec.summary(listed))
     check("the summary counts and names no route", "/a" not in text and "/static" not in text and rec.summary(listed)["pairs"] == 4 and rec.summary(listed)["not_probed"] == 1)
-    check("roles held to a list of requests come from the account types data", rec.limited_roles_of() == ["Guest"], str(rec.limited_roles_of()))
+    check("roles held to a list of requests come from the account types data", sorted(rec.limited_roles_of()) == ["Guest", "Member"], str(rec.limited_roles_of()))
 
     # ---- this project
     inventory, probes = rec.gather()

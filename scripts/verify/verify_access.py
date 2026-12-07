@@ -83,7 +83,7 @@ def policy(change=None, enforce=None):
 def everyone():
     """Every caller the file can be enforced for: anonymous and every role."""
     from model import account_types
-    return ["anonymous"] + sorted(set(account_types.assignable_roles()) | set(account_types.guest_roles()))
+    return ["anonymous"] + sorted(account_types.all_roles())
 
 
 def answers(records):
@@ -93,12 +93,16 @@ def answers(records):
 
 def decision_problems(inventory, probes):
     """Calls where the decision made from the file is not the one the route's own guard makes."""
+    from model import account_types
     guards = {(r["method"], r["rule"]): r for r in inventory}
     problems = []
     for probe in probes:
         guard = rec.guard_in_mode(guards[(probe["method"], probe["rule"])], probe["mode"])
         # a device route is left to its own guard, which checks the key: the check before it lets every caller through
         through = True if guard["kind"] == "device_key" else rec.expected(guard, probe["caller"], probe["role"])
+        # the guard also holds a limited account (Guest, Member) to its allowed_requests
+        if guard["kind"] in ("login", "roles") and probe["role"]:
+            through = through and account_types.request_allowed(probe["role"], probe["method"], probe["rule"])
         decision = probe["decision"]
         held_tighter = f'{probe["method"]} {probe["rule"]}' in HELD_TIGHTER and through and decision is not None and not decision["allow"]
         if (decision is None or decision["allow"] != through) and not held_tighter:
@@ -234,7 +238,7 @@ def small_app_checks():
             data = json.load(fh)
         change(data)
         try:
-            permissions._check(data, {"Admin", "Teacher", "User", "Mentor", "Guest"})
+            permissions._check(data, {"Admin", "Teacher", "User", "Mentor", "Guest", "Member"})
         except ValueError as error:
             return words in str(error)
         return False

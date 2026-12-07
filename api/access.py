@@ -21,7 +21,7 @@ from flask import current_app, request
 from flask_login import current_user
 
 from api.authorize import account_refusal, identify, role_refusal
-from model import permissions
+from model import account_types, permissions
 
 # The mode is decided when the process starts, as it is for the guards that depend on it
 IS_PRODUCTION = os.environ.get("IS_PRODUCTION", "false").lower() == "true"
@@ -63,6 +63,10 @@ def decide(method, route, production):
         return _refuse("not in permissions.json", user.role, lambda: ({"message": _NOT_LISTED, "data": None, "error": "Forbidden"}, 403))
     if account_refusal(user, deactivate_expired=False):
         return _refuse("the account is expired or inactive", user.role, lambda: account_refusal(user))
+    # A route with no guard of its own (api/groq_api.py) does not ask this, so it is asked here for every route
+    if not account_types.request_allowed(user.role, method, request.path):
+        return _refuse("not a request this type of account may make", user.role,
+                       lambda: ({"message": "This type of account is not allowed to do that.", "data": None, "error": "Forbidden"}, 403))
     if who != "signed_in" and role_refusal(user, who):
         return _refuse("the role is not one that may", user.role, lambda: role_refusal(user, who))
     return _allow("signed in" if who == "signed_in" else "the role may", user.role)

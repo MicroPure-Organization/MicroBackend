@@ -181,6 +181,11 @@ def assignable_roles():
     return tuple(roles + [r for r in _data["staff_roles"] if r not in roles])
 
 
+def all_roles():
+    """Every role an account can have, including those only a sign-up gives (Guest, Member)."""
+    return tuple(dict.fromkeys([t["role"] for t in _data["account_types"].values()] + list(_data["staff_roles"])))
+
+
 def admin_role():
     """The role that can do everything, and the only one that can make another account the same."""
     return _data["admin_role"]

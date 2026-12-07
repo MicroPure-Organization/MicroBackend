@@ -101,7 +101,7 @@ def _read():
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataconfigs", "permissions.json")
     with open(path) as fh:
         data = json.load(fh)
-    _check(data, set(account_types.assignable_roles()) | set(account_types.guest_roles()))
+    _check(data, set(account_types.all_roles()))
     return data
 
 

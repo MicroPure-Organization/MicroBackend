@@ -211,6 +211,19 @@ A new database gets the event tables from `db.create_all()` (`./scripts/db_init.
 an existing one gets them in place with `python scripts/db_upgrade.py`. Nothing is seeded:
 `generate_data()` runs on rebuilds, so a sample event would reach production.
 
+#### MicroPure member accounts
+
+[api/micropure.py](api/micropure.py) serves the login, sign-up, profile and settings pages of
+`https://mpg.opencodingsociety.com` (contract: MicroFrontend's `_projects/systems/micropure/README.md`).
+The quiz questions and suggested pages are in [model/micropure.py](model/micropure.py). Anyone can sign
+up, so a member gets the `Member` role, limited to its `allowed_requests` in
+`model/dataconfigs/account_types.json`.
+
+After deploying, run `python scripts/db_upgrade.py` once to create the `micropure_profiles` table.
+The server's `.env` needs `IS_PRODUCTION=true` and its own long random `SECRET_KEY`, and must not set
+`JWT_TOKEN_NAME` to OCS Flask's `jwt_python_flask`. Check the routes with
+`python scripts/verify/verify_micropure.py`.
+
 #### Manual user CRUD sequence
 
 Open [api/user_crud.http](api/user_crud.http) and set `testUid` to a disposable,

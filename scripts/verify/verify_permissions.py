@@ -94,7 +94,7 @@ def main():
     path = os.path.join(REPO, "model", "dataconfigs", "permissions.json")
     with open(path, encoding="utf-8") as fh:
         data = json.load(fh)
-    roles = {"Admin", "Teacher", "User", "Mentor", "Guest"}
+    roles = {"Admin", "Teacher", "User", "Mentor", "Guest", "Member"}
 
     # ---- 1. the loader
     def refused(change, words):
@@ -191,7 +191,7 @@ def main():
     problems = coverage_problems(app_requests, permissions.every_request())
     check(f"every one of the app's {len(app_requests)} requests is in the file, and the file lists nothing else", not problems, "; ".join(problems[:8]))
     from model import account_types
-    callers = ["anonymous"] + sorted(set(account_types.assignable_roles()) | set(account_types.guest_roles()))
+    callers = ["anonymous"] + sorted(account_types.all_roles())
     for_everyone = all(permissions.enforced(caller) for caller in callers)
     reconciled = rec.reconcile(inventory, [], [])
     problems = mirror_problems(reconciled, permissions.who_may_call, may_be_tighter=for_everyone)
